@@ -1,0 +1,36 @@
+{
+  "entities": {
+    "AppStat": {
+      "title": "AppStat",
+      "description": "Shared global click and access counter for each educational app on the portal.",
+      "type": "object",
+      "properties": {
+        "appId": {
+          "type": "string",
+          "description": "Numeric identifier of the application matching the document ID.",
+          "minLength": 1,
+          "maxLength": 16,
+          "pattern": "^[0-9]{1,16}$"
+        },
+        "count": {
+          "type": "integer",
+          "description": "Total cumulative clicks across all visitors and users."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest click increment."
+        }
+      },
+      "required": ["appId", "count", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/app_stats/{appId}": {
+      "schema": {
+        "$ref": "#/entities/AppStat"
+      },
+      "description": "Publicly readable, strictly +1 increment-only counters for each app card."
+    }
+  }
+}
