@@ -394,8 +394,9 @@ export default function App() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isPricingOpen, setIsPricingOpen] = useState(false);
   const [activeGuideApp, setActiveGuideApp] = useState<any>(null);
-  const [activeIframeApp, setActiveIframeApp] = useState<{name: string, url: string, id: number} | null>(null);
-  const [isIframeLoading, setIsIframeLoading] = useState(true);
+  const [openedApps, setOpenedApps] = useState<Array<{ name: string; url: string; id: number }>>([]);
+  const [activeIframeAppId, setActiveIframeAppId] = useState<number | null>(null);
+  const [loadedAppIds, setLoadedAppIds] = useState<Record<number, boolean>>({});
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -411,13 +412,17 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const handlePopState = () => {
-      setActiveIframeApp(null);
+    const handlePopState = (e: PopStateEvent) => {
+      if (e.state && typeof e.state.iframeApp === 'number') {
+        setActiveIframeAppId(e.state.iframeApp);
+      } else {
+        setActiveIframeAppId(null);
+      }
       setActiveGuideApp(null);
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setActiveIframeApp(null);
+        setActiveIframeAppId(null);
         setActiveGuideApp(null);
       }
     };
@@ -448,13 +453,17 @@ export default function App() {
       window.open(app.loginLink, '_blank');
     } else {
       window.history.pushState({ iframeApp: app.id }, '', `#app-${app.id}`);
-      setIsIframeLoading(true);
-      setActiveIframeApp({ name: app.name, url: app.loginLink, id: app.id });
+      setOpenedApps(prev => (
+        prev.some(item => item.id === app.id)
+          ? prev
+          : [...prev, { id: app.id, name: app.name, url: app.loginLink }]
+      ));
+      setActiveIframeAppId(app.id);
     }
   };
 
   const closeIframeApp = () => {
-    setActiveIframeApp(null);
+    setActiveIframeAppId(null);
     if (window.location.hash.startsWith('#app-')) {
       window.history.back();
     }
@@ -883,9 +892,15 @@ export default function App() {
         </div>
       )}
 
-      {/* External App Fullscreen Wrapper */}
-      {activeIframeApp && (
-        <div className="fixed inset-0 z-[200] bg-white flex flex-col animate-in fade-in zoom-in-95 duration-200">
+      {/* External App Fullscreen Wrapper (keep-alive cache to preserve login sessions) */}
+      {openedApps.length > 0 && (
+        <div
+          className={
+            activeIframeAppId !== null
+              ? 'fixed inset-0 z-[200] bg-white flex flex-col animate-in fade-in zoom-in-95 duration-200'
+              : 'hidden'
+          }
+        >
            {/* Thanh điều hướng cố định phía trên (không nổi đè lên nội dung ứng dụng) */}
            <div className="bg-white text-slate-800 px-3 sm:px-4 py-1 flex items-center justify-start shrink-0 border-b border-slate-200 shadow-sm">
              <button
@@ -926,19 +941,32 @@ export default function App() {
            </div>
 
            <div className="flex-1 bg-slate-50 relative w-full h-full">
-             {isIframeLoading && (
-               <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-50">
-                 <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mb-4"></div>
-                 <p className="text-slate-500 font-medium">Đang tải ứng dụng...</p>
-               </div>
-             )}
-             
-             <iframe 
-               src={activeIframeApp.url} 
-               onLoad={() => setIsIframeLoading(false)}
-               className={`absolute inset-0 w-full h-full border-none bg-white transition-opacity duration-500 ${isIframeLoading ? 'opacity-0' : 'opacity-100'}`} 
-               title={activeIframeApp.name}
-             />
+             {openedApps.map((openedApp) => {
+               const isCurrent = openedApp.id === activeIframeAppId;
+               const isLoaded = Boolean(loadedAppIds[openedApp.id]);
+               return (
+                 <div
+                   key={openedApp.id}
+                   className={isCurrent ? 'relative w-full h-full block' : 'hidden'}
+                 >
+                   {!isLoaded && (
+                     <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-50">
+                       <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mb-4"></div>
+                       <p className="text-slate-500 font-medium">Đang tải ứng dụng...</p>
+                     </div>
+                   )}
+
+                   <iframe
+                     src={openedApp.url}
+                     onLoad={() => setLoadedAppIds(prev => ({ ...prev, [openedApp.id]: true }))}
+                     allow="clipboard-read; clipboard-write; camera; microphone; identity-credentials-get; storage-access"
+                     referrerPolicy="strict-origin-when-cross-origin"
+                     className={`absolute inset-0 w-full h-full border-none bg-white transition-opacity duration-500 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
+                     title={openedApp.name}
+                   />
+                 </div>
+               );
+             })}
            </div>
         </div>
       )}
