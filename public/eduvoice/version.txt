@@ -1,0 +1,4 @@
+v2.2.0
+https://soangiaoan.online/eduvoice/Cai_Dat_EduVoice_Studio_Pro.exe
+• Giọng đọc Neural HD người thật (Tiếng Anh & Tiếng Việt).
+• Tự động lọc Tapescript file Word và cập nhật online.

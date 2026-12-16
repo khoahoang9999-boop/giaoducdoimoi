@@ -26,7 +26,8 @@ import {
   FileSearch,
   Gamepad2,
   Mail,
-  Monitor
+  Monitor,
+  Volume2
 } from 'lucide-react';
 import { incrementAppViews, subscribeToAppStats } from './firebase';
 
@@ -204,6 +205,38 @@ const APP_CATEGORIES = [
             { step: 1, title: "Tải ảnh lên", desc: "Giáo viên tải ảnh chân dung học sinh lên ứng dụng." },
             { step: 2, title: "Thiết lập", desc: "Nhập hoặc chọn ngành nghề ước mơ của em học sinh đó." },
             { step: 3, title: "Lan tỏa niềm vui", desc: "Mở trên màn hình lớn để cả lớp cùng xem và chia sẻ kết quả ảo diệu." }
+          ]
+        }
+      },
+      {
+        id: 12,
+        name: 'EduVoice Studio Pro',
+        desc: 'Phần mềm Windows tạo giọng đọc Neural HD người thật (Tiếng Anh & Tiếng Việt), tự động lọc Tapescript từ file Word và cập nhật online.',
+        icon: Volume2,
+        iconBg: 'bg-violet-600',
+        views: 0,
+        hot: true,
+        free: false,
+        price: 'Windows',
+        guideLink: '#',
+        loginLink: '/eduvoice/Cai_Dat_EduVoice_Studio_Pro.exe',
+        isDownload: true,
+        downloadFileName: 'Cai_Dat_EduVoice_Studio_Pro.exe',
+        actionText: 'TẢI ỨNG DỤNG',
+        guideDetails: {
+          title: "EduVoice Studio Pro (Windows)",
+          subtitle: "Phần mềm tạo giọng đọc Neural HD & lọc Tapescript tự động",
+          videoLink: "#",
+          overview: "EduVoice Studio Pro là phần mềm chạy trên Windows hỗ trợ giáo viên tạo audio bài nghe chất lượng cao bằng giọng đọc Neural HD người thật (Tiếng Anh & Tiếng Việt), tự động trích xuất Tapescript từ file Word và tự động cập nhật trực tuyến.",
+          features: [
+            { id: 1, title: "Giọng Đọc Neural HD", desc: "Giọng đọc tự nhiên như người thật, hỗ trợ đầy đủ Tiếng Anh và Tiếng Việt.", icon: Volume2, color: "text-violet-600" },
+            { id: 2, title: "Lọc Tapescript Word", desc: "Tự động đọc và tách nội dung Tapescript từ tài liệu Word nhanh chóng.", icon: FileText, color: "text-blue-500" },
+            { id: 3, title: "Cập Nhật Online", desc: "Tự động kiểm tra và cập nhật phiên bản mới trực tuyến ngay trong phần mềm.", icon: Zap, color: "text-emerald-500" }
+          ],
+          steps: [
+            { step: 1, title: "Tải bộ cài đặt", desc: "Nhấn nút TẢI ỨNG DỤNG để tải file Cai_Dat_EduVoice_Studio_Pro.exe về máy tính Windows." },
+            { step: 2, title: "Cài đặt phần mềm", desc: "Mở file vừa tải để tiến hành cài đặt EduVoice Studio Pro." },
+            { step: 3, title: "Sử dụng & Cập nhật", desc: "Mở ứng dụng để lọc Tapescript, tạo file nghe và nhận bản cập nhật mới tự động." }
           ]
         }
       }
@@ -449,7 +482,14 @@ export default function App() {
 
   const openIframeApp = (app: any) => {
     handleAppClick(app.id);
-    if (app.isExternalLink) {
+    if (app.isDownload) {
+      const link = document.createElement('a');
+      link.href = app.loginLink;
+      link.download = app.downloadFileName || '';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } else if (app.isExternalLink) {
       window.open(app.loginLink, '_blank');
     } else {
       window.history.pushState({ iframeApp: app.id }, '', `#app-${app.id}`);

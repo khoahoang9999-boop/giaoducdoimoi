@@ -1,0 +1,7 @@
+/eduvoice/version.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/eduvoice/*.exe
+  Content-Type: application/octet-stream
+  Content-Disposition: attachment
